@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomodoro Timer</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background-color: white;
+      transition: background-color 0.5s;
+    }
+
+    .container {
+      text-align: center;
+    }
+    
+    .title {
+        font-size:28px;
+        font-weight: 500;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    }
+
+    .time {
+      font-size: 64px;
+      font-weight: 200;
+      color: black;
+      margin-bottom: 20px;
+    }
+
+    .buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: white;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.circle button {
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.circle:active {
+  opacity: 0.6;
+}
+    
+  </style>
+</head>
+
+<body>
+    
+
+  <div class="container">
+  
+  <h1 class="title">スマホ版ポモドーロタイマー</h1>
+  
+    <div class="time" id="time">00:00</div>
+
+<div class="buttons">
+  <div class="circle">
+    <button onclick="startTimer()">スタート</button>
+  </div>
+
+  <div class="circle">
+    <button onclick="stopTimer()">ストップ</button>
+  </div>
+
+  <div class="circle">
+    <button onclick="resetTimer()">リセット</button>
+  </div>
+</div>
+ 
+  </div>
+
+  <audio id="sound">
+    <source src="https://actions.google.com/sounds/v1/alarms/medium_bell_ringing_near.ogg" />
+  </audio>
+
+  <script>
+    // ===== 状態 =====
+    let timer = null;
+    let seconds = 0;
+    let mode = "work"; // "work" or "break"
+
+    const WORK_TIME = 25* 60;
+    const BREAK_TIME = 5 * 60;
+
+    // ===== DOM =====
+    const timeDisplay = document.getElementById("time");
+    const sound = document.getElementById("sound");
+
+    // ===== 表示更新 =====
+    function updateDisplay() {
+      const min = String(Math.floor(seconds / 60)).padStart(2, "0");
+      const sec = String(seconds % 60).padStart(2, "0");
+      timeDisplay.textContent = `${min}:${sec}`;
+    }
+
+    // ===== 背景変更 =====
+    function updateBackground() {
+      if (timer === null) {
+        document.body.style.backgroundColor = "white";
+      } else if (mode === "work") {
+        document.body.style.backgroundColor = "#ffe5e5"; // 薄い赤
+      } else {
+        document.body.style.backgroundColor = "#e5f3ff"; // 薄い水色
+      }
+    }
+
+    // ===== スタート =====
+    function startTimer() {
+      if (timer !== null) return;
+
+      timer = setInterval(() => {
+        seconds++;
+
+        if (mode === "work" && seconds >= WORK_TIME) {
+          switchMode("break");
+        } else if (mode === "break" && seconds >= BREAK_TIME) {
+          switchMode("work");
+        }
+
+        updateDisplay();
+      }, 1000);
+
+      updateBackground();
+    }
+
+    // ===== ストップ =====
+    function stopTimer() {
+      clearInterval(timer);
+      timer = null;
+      updateBackground();
+    }
+
+    // ===== リセット =====
+    function resetTimer() {
+      clearInterval(timer);
+      timer = null;
+      seconds = 0;
+      mode = "work";
+      updateDisplay();
+      updateBackground();
+    }
+
+    // ===== モード切替 =====
+    function switchMode(newMode) {
+      sound.play();
+      mode = newMode;
+      seconds = 0;
+      updateBackground();
+    }
+
+    // 初期表示
+    updateDisplay();
+  </script>
+</body>
+</html>
